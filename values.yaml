@@ -1,4 +1,4 @@
-image: pizzaro/media-service:dfaf194cf22c
+image: ghcr.io/pizzaro-org/media-service:sha-d0c36a9593f8f092823c9d03bf5844150fc1e669
 secretName: app-media-service
 env:
   - name: S3_ENDPOINT
