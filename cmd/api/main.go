@@ -1,6 +1,8 @@
 package main
 
 import (
+	"context"
+	"github.com/Pizzaro-org/media-service/internal/storage"
 	"log"
 	"net/http"
 	"os"
@@ -14,10 +16,23 @@ func main() {
 	if token == "" {
 		log.Fatal("SERVICE_TOKEN required")
 	}
+	store, err := storage.New()
+	if err != nil {
+		log.Fatal(err)
+	}
 	api := http.NewServeMux()
 	probes := http.NewServeMux()
 	for _, path := range []string{"GET /health", "GET /ready"} {
 		probes.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path == "/ready" {
+				ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
+				defer cancel()
+				ok, err := store.Client.BucketExists(ctx, store.Bucket)
+				if err != nil || !ok {
+					w.WriteHeader(503)
+					return
+				}
+			}
 			w.Header().Set("Content-Type", "application/json")
 			w.Write([]byte(`{"status":"ok"}`))
 		})
