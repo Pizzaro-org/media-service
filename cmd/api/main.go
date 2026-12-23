@@ -24,6 +24,8 @@ func main() {
 	api := http.NewServeMux()
 	media.RegisterUpload(api, store)
 	media.RegisterRead(api, store)
+	media.RegisterPromotion(api, store)
+	media.RegisterCleanup(api, store)
 	probes := http.NewServeMux()
 	for _, path := range []string{"GET /health", "GET /ready"} {
 		probes.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
