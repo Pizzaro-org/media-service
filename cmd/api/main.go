@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"github.com/Pizzaro-org/media-service/internal/media"
 	"github.com/Pizzaro-org/media-service/internal/storage"
 	"log"
 	"net/http"
@@ -21,6 +22,8 @@ func main() {
 		log.Fatal(err)
 	}
 	api := http.NewServeMux()
+	media.RegisterUpload(api, store)
+	media.RegisterRead(api, store)
 	probes := http.NewServeMux()
 	for _, path := range []string{"GET /health", "GET /ready"} {
 		probes.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
